@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1019">
+<title>AUDESIS | SIGNAL MASK</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0b1019;
+  color: #edf2fa;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 24px 18px;
+  border-bottom: 1px solid #293447;
+  text-align: center;
+}
+
+.logo {
+  color: #63b8ff;
+  font-size: 13px;
+  letter-spacing: 5px;
+  font-weight: bold;
+}
+
+h1 {
+  margin: 12px 0 5px;
+  font-size: 29px;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  color: #8493a8;
+  font-size: 13px;
+}
+
+main {
+  width: min(700px, 92%);
+  margin: 28px auto;
+}
+
+.panel {
+  background: #141d2a;
+  border: 1px solid #29384c;
+  border-radius: 13px;
+  padding: 19px;
+  margin-bottom: 18px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  color: #aab8cb;
+  margin-bottom: 10px;
+}
+
+select, textarea {
+  width: 100%;
+  background: #0b121d;
+  color: white;
+  border: 1px solid #34445b;
+  border-radius: 8px;
+  padding: 13px;
+  font-size: 15px;
+  outline: none;
+}
+
+select:focus, textarea:focus {
+  border-color: #55aaff;
+}
+
+textarea {
+  min-height: 145px;
+  resize: vertical;
+  font-family: monospace;
+  line-height: 1.6;
+}
+
+textarea::placeholder {
+  color: #68788e;
+}
+
+.mode-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 13px;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(.98);
+}
+
+.primary {
+  background: #1976d2;
+  color: white;
+}
+
+.secondary {
+  background: #263448;
+  color: #e4edfa;
+  border: 1px solid #3b4b62;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.output {
+  min-height: 145px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: #78c4ff;
+}
+
+.status {
+  font-size: 12px;
+  color: #8295aa;
+  margin-top: 12px;
+  min-height: 17px;
+}
+
+.info {
+  color: #8fa1b7;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #64758b;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+@media(max-width: 420px) {
+  h1 { font-size: 24px; }
+  .panel { padding: 14px; }
+  .actions { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">AUDESIS TECHNOLOGIES</div>
+  <h1>SIGNAL MASK.</h1>
+  <div class="subtitle">Encode. Conceal. Decode.</div>
+</header>
+
+<main>
+
+<div class="panel">
+  <label for="method">SELECT ENCODING SYSTEM</label>
+  <select id="method">
+    <option value="binary">Binary (0 / 1)</option>
+    <option value="morse">Morse Code</option>
+    <option value="mask">AUDESIS Symbol Mask</option>
+  </select>
+
+  <div class="mode-buttons">
+    <button class="primary" id="encodeBtn" onclick="setMode('encode')">
+      ENCODE
+    </button>
+    <button class="secondary" id="decodeBtn" onclick="setMode('decode')">
+      DECODE
+    </button>
+  </div>
+</div>
+
+<div class="panel">
+  <label id="inputLabel" for="input">MESSAGE INPUT</label>
+  <textarea id="input" placeholder="Type or paste your message here..."></textarea>
+
+  <div class="actions">
+    <button class="primary" onclick="processMessage()">EXECUTE</button>
+    <button class="secondary" onclick="swapText()">SWAP</button>
+    <button class="secondary" onclick="clearAll()">CLEAR</button>
+  </div>
+</div>
+
+<div class="panel">
+  <label>PROCESSED OUTPUT</label>
+  <div class="output" id="output">Your result will appear here...</div>
+
+  <div class="actions">
+    <button class="primary" onclick="copyOutput()">COPY RESULT</button>
+    <button class="secondary" onclick="useOutput()">USE AS INPUT</button>
+  </div>
+
+  <div class="status" id="status">SYSTEM READY</div>
+</div>
+
+<div class="panel">
+  <strong>ABOUT SIGNAL MASK</strong>
+  <p class="info">
+    AUDESIS SIGNAL MASK converts ordinary messages into alternative
+    representations using binary, Morse code and a custom symbol
+    substitution system. Use the matching decoding method to recover
+    the original message.
+  </p>
+  <p class="info">
+    Symbol masking is reversible obfuscation, not secure encryption.
+    Do not use it to protect passwords or confidential information.
+  </p>
+</div>
+
+</main>
+
+<footer>
+  AUDESIS © 2026 | SIGNAL MASK V1.0
+</footer>
+
+<script>
+const morse = {
+  A:".-", B:"-...", C:"-.-.", D:"-..",
+  E:".", F:"..-.", G:"--.", H:"....",
+  I:"..", J:".---", K:"-.-", L:".-..",
+  M:"--", N:"-.", O:"---", P:".--.",
+  Q:"--.-", R:".-.", S:"...", T:"-",
+  U:"..-", V:"...-", W:".--", X:"-..-",
+  Y:"-.--", Z:"--..",
+  "0":"-----", "1":".----", "2":"..---",
+  "3":"...--", "4":"....-", "5":".....",
+  "6":"-....", "7":"--...", "8":"---..",
+  "9":"----.", ".":".-.-.-", ",":"--..--",
+  "?":"..--..", "!":"-.-.--", "'":".----.",
+  "/":"-..-.", "(":"-.--.", ")":"-.--.-",
+  "&":".-...", ":":"---...", ";":"-.-.-.",
+  "=":"-...-", "+":".-.-.", "-":"-....-",
+  "_":"..--.-", '"':".-..-.", "$":"...-..-",
+  "@":".--.-."
+};
+
+const reverseMorse = Object.fromEntries(
+  Object.entries(morse).map(([key, value]) => [value, key])
+);
+
+let currentMode = "encode";
+
+function setMode(mode) {
+  currentMode = mode;
+
+  document.getElementById("encodeBtn").className =
+    mode === "encode" ? "primary" : "secondary";
+
+  document.getElementById("decodeBtn").className =
+    mode === "decode" ? "primary" : "secondary";
+
+  document.getElementById("inputLabel").textContent =
+    mode === "encode" ? "MESSAGE INPUT" : "ENCODED MESSAGE INPUT";
+
+  document.getElementById("status").textContent =
+    mode.toUpperCase() + " MODE ACTIVATED";
+}
+
+function textToBinary(text) {
+  const bytes = new TextEncoder().encode(text);
+  return Array.from(bytes)
+    .map(byte => byte.toString(2).padStart(8, "0"))
+    .join(" ");
+}
+
+function binaryToText(binary) {
+  const clean = binary.trim();
+
+  if (!clean || !/^[01\s]+$/.test(clean)) {
+    throw new Error("Invalid binary input.");
+  }
+
+  const groups = clean.split(/\s+/);
+  let bits;
+
+  if (groups.length > 1) {
+    if (groups.some(group => group.length !== 8)) {
+      throw new Error("Each binary group must contain 8 bits.");
+    }
+    bits = groups;
+  } else {
+    if (clean.length % 8 !== 0) {
+      throw new Error("Binary must contain complete 8-bit groups.");
+    }
+    bits = clean.match(/.{8}/g);
+  }
+
+  const bytes = bits.map(group => parseInt(group, 2));
+  return new TextDecoder("utf-8", {fatal:true}).decode(
+    new Uint8Array(bytes)
+  );
+}
+
+function textToMorse(text) {
+  return Array.from(text.toUpperCase()).map(char => {
+    if (char === " ") return "/";
+    if (!morse[char]) throw new Error(
+      "Unsupported Morse character: " + char
+    );
+    return morse[char];
+  }).join(" ");
+}
+
+function morseToText(text) {
+  return text.trim().split(/\s+/).map(code => {
+    if (code === "/") return " ";
+    if (!reverseMorse[code]) {
+      throw new Error("Unknown Morse sequence: " + code);
+    }
+    return reverseMorse[code];
+  }).join("");
+}
+
+function textToMask(text) {
+  return textToBinary(text)
+    .replace(/0/g, "³")
+    .replace(/1/g, "3");
+}
+
+function maskToText(text) {
+  const binary = text
+    .replace(/³/g, "0")
+    .replace(/3/g, "1");
+
+  return binaryToText(binary);
+}
+
+function processMessage() {
+  const input = document.getElementById("input").value;
+  const method = document.getElementById("method").value;
+  const output = document.getElementById("output");
+  const status = document.getElementById("status");
+
+  if (!input.trim()) {
+    status.textContent = "Please enter a message first.";
+    return;
+  }
+
+  try {
+    let result;
+
+    if (currentMode === "encode") {
+      if (method === "binary") result = textToBinary(input);
+      if (method === "morse") result = textToMorse(input);
+      if (method === "mask") result = textToMask(input);
+    } else {
+      if (method === "binary") result = binaryToText(input);
+      if (method === "morse") result = morseToText(input);
+      if (method === "mask") result = maskToText(input);
+    }
+
+    output.textContent = result;
+    status.textContent = "SUCCESS: MESSAGE PROCESSED";
+  } catch (error) {
+    output.textContent = "Processing failed.";
+    status.textContent = "ERROR: " + error.message;
+  }
+}
+
+function clearAll() {
+  document.getElementById("input").value = "";
+  document.getElementById("output").textContent =
+    "Your result will appear here...";
+  document.getElementById("status").textContent = "SYSTEM CLEARED";
+}
+
+function swapText() {
+  const input = document.getElementById("input");
+  const output = document.getElementById("output");
+
+  if (
+    output.textContent === "Your result will appear here..." ||
+    output.textContent === "Processing failed."
+  ) return;
+
+  const oldInput = input.value;
+  input.value = output.textContent;
+  output.textContent = oldInput || "Your result will appear here...";
+
+  setMode(currentMode === "encode" ? "decode" : "encode");
+  document.getElementById("status").textContent = "TEXT SWAPPED";
+}
+
+async function copyOutput() {
+  const result = document.getElementById("output").textContent;
+
+  if (
+    result === "Your result will appear here..." ||
+    result === "Processing failed."
+  ) {
+    document.getElementById("status").textContent =
+      "Nothing to copy.";
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(result);
+    document.getElementById("status").textContent =
+      "RESULT COPIED";
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "Copy unavailable. Select and copy the result manually.";
+  }
+}
+
+function useOutput() {
+  const result = document.getElementById("output").textContent;
+
+  if (
+    result === "Your result will appear here..." ||
+    result === "Processing failed."
+  ) return;
+
+  document.getElementById("input").value = result;
+  document.getElementById("status").textContent =
+    "OUTPUT LOADED AS INPUT";
+}
+</script>
+
+</body>
+</html>
